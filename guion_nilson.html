@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guión Nilson — 4 min</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    background: #0f1117;
+    color: #e8e8e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #1a1d27;
+    border-bottom: 2px solid #3b82f6;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { font-size: 0.9rem; color: #94a3b8; }
+  .top-right { display: flex; align-items: center; gap: 16px; }
+  .slide-counter { font-size: 1rem; font-weight: bold; color: #3b82f6; font-family: monospace; }
+  .timer {
+    font-family: monospace;
+    font-size: 1rem;
+    color: #34d399;
+    background: #0a1f14;
+    border: 1px solid #34d399;
+    padding: 2px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .timer.running { color: #fbbf24; border-color: #fbbf24; background: #1c1a09; }
+  .timer.over { color: #f87171; border-color: #f87171; background: #1f0a0a; }
+  .progress-bar { height: 4px; background: #1e2030; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,#3b82f6,#8b5cf6); transition: width .3s; }
+
+  main {
+    flex: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 28px 20px 110px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .slide-label {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .badge {
+    background: #3b82f6; color: white; font-size: 0.7rem;
+    font-weight: bold; padding: 2px 10px; border-radius: 20px;
+    font-family: monospace;
+  }
+  .badge-time {
+    background: #1e2030; color: #64748b; font-size: 0.7rem;
+    padding: 2px 10px; border-radius: 20px; font-family: monospace;
+  }
+  .slide-title { color: #64748b; font-size: 0.82rem; font-style: italic; }
+
+  /* guión */
+  .script-box {
+    background: #111827;
+    border: 2px solid #1d4ed8;
+    border-radius: 12px;
+    padding: 24px 28px;
+    position: relative;
+  }
+  .script-box::before {
+    content: '🎙 LO QUE DICES';
+    position: absolute; top: -11px; left: 18px;
+    background: #1d4ed8; color: white;
+    font-size: 0.65rem; font-weight: bold;
+    padding: 2px 10px; border-radius: 10px; letter-spacing: .1em;
+  }
+  .script-text {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: #f1f5f9;
+  }
+  .accion {
+    display: block;
+    color: #34d399; font-size: 0.78rem; font-style: italic;
+    margin: 5px 0; padding-left: 8px;
+    border-left: 2px solid #34d399;
+  }
+  .enfasis { color: #f9a8d4; font-weight: bold; }
+  .numero  { color: #fbbf24; font-weight: bold; }
+  .ejemplo {
+    display: block;
+    background: #0f2027;
+    border-left: 3px solid #8b5cf6;
+    color: #c4b5fd;
+    font-size: 0.88rem;
+    padding: 8px 12px;
+    margin: 8px 0;
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+  }
+  code {
+    background: #0f1117; color: #a3e635;
+    padding: 1px 5px; border-radius: 3px;
+    font-size: 0.8rem; font-family: monospace;
+  }
+
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #0f1117; border-top: 1px solid #1e2030;
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+  }
+  nav button {
+    background: #1e2030; color: #e8e8e8;
+    border: 1px solid #3b4060; border-radius: 8px;
+    padding: 9px 26px; font-size: 0.9rem; cursor: pointer;
+    transition: all .15s; font-family: inherit;
+  }
+  nav button:hover:not(:disabled) { background: #2d3148; border-color: #3b82f6; color: #3b82f6; }
+  nav button:disabled { opacity: .3; cursor: default; }
+  nav button.primary { background: #1d4ed8; border-color: #1d4ed8; color: white; font-weight: bold; }
+  nav button.primary:hover:not(:disabled) { background: #2563eb; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #2d3148; cursor: pointer; transition: background .2s; }
+  .dot.active { background: #3b82f6; }
+
+  .slide-wrapper { animation: fi .2s ease; }
+  @keyframes fi { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .slide-preview {
+    opacity: 0.35;
+    pointer-events: none;
+    filter: blur(0.4px);
+    transition: opacity .3s;
+  }
+  .slide-preview .script-box { border-color: #2d3148; }
+  .slide-preview .script-box::before { background: #2d3148; }
+  .preview-label {
+    font-size: 0.7rem;
+    color: #3b4060;
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Guión · <strong style="color:#e2e8f0">Nilson</strong> · Regresión Bayesiana</h1>
+  <div class="top-right">
+    <span class="timer" id="timer" onclick="toggleTimer()" title="Click para iniciar/pausar">⏱ 4:00</span>
+    <span class="slide-counter" id="counter">1 / 6</span>
+  </div>
+</header>
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<main id="content"></main>
+
+<nav>
+  <button id="btn-prev" onclick="go(-1)">← Anterior</button>
+  <div class="dots" id="dots"></div>
+  <button id="btn-next" class="primary" onclick="go(1)">Siguiente →</button>
+</nav>
+
+<script>
+const slides = [
+  {
+    num: "Diap. 17",
+    title: "¿Cómo se estima? — MCMC",
+    tiempo: "~25 seg",
+    script: `
+      Vimos que la posterior combina el prior con los datos, pero ¿cómo la calculamos en la práctica? Casi nunca tiene fórmula cerrada, así que usamos una técnica llamada <span class="enfasis">MCMC</span>.
+      <span class="ejemplo">💡 Imagínense que buscan la cima de una montaña con niebla. El algoritmo da pasos aleatorios — si sube, avanza; si baja, a veces también avanza. Con miles de pasos termina trazando el mapa de la montaña. Esa es la posterior.</span>
+      En nuestro modelo corremos <span class="numero">4 cadenas</span> en paralelo, cada una explorando por su lado, y al final revisamos que todas lleguen al mismo resultado.
+    `
+  },
+  {
+    num: "Diap. 18",
+    title: "Cadenas de Markov",
+    tiempo: "~25 seg",
+    script: `
+      <span class="accion">→ señalar el traceplot</span>
+      Esto es lo que se ve mientras el algoritmo corre: cada línea es una cadena explorando valores posibles del coeficiente. Las primeras muestras se descartan — son el calentamiento. Lo que buscamos al final es una franja tranquila como esta, sin subidas ni bajadas sostenidas.
+      <span class="accion">→ señalar el histograma de la derecha</span>
+      Y esos valores que visitó la cadena van formando la distribución posterior — la gráfica de la derecha.
+    `
+  },
+  {
+    num: "Diap. 19",
+    title: "Regresión clásica vs. bayesiana",
+    tiempo: "~30 seg",
+    script: `
+      Para cerrar la teoría, una comparación rápida. Los dos enfoques usan la <span class="enfasis">misma ecuación</span> y los mismos supuestos.
+      <span class="accion">→ señalar la tabla</span>
+      La diferencia es que en la regresión clásica los coeficientes son valores fijos que estimamos con un número. En la bayesiana son <span class="enfasis">variables con incertidumbre</span> y nos dan una distribución completa. Eso permite decir: "hay 95% de probabilidad de que el efecto esté entre aquí y aquí" — algo que la regresión clásica no puede afirmar directamente.
+      <span class="ejemplo">💡 Es como decir "llegaré a las 5" versus "llegaré entre 4:45 y 5:15, probablemente a las 5".</span>
+    `
+  },
+  {
+    num: "Diap. 20",
+    title: "Pregunta de investigación",
+    tiempo: "~20 seg",
+    script: `
+      Pasamos a la aplicación. La pregunta que queremos responder es: <span class="enfasis">¿podemos predecir el porcentaje de grasa corporal de un hombre adulto conociendo su IMC y su edad?</span>
+      <span class="accion">→ señalar la ecuación</span>
+      El modelo es este: grasa igual a una combinación lineal del IMC, la edad y un intercepto. Exactamente la misma estructura que ya conocen de la regresión clásica.
+    `
+  },
+  {
+    num: "Diap. 21",
+    title: "Dataset y priors",
+    tiempo: "~30 seg",
+    script: `
+      Los datos son el dataset <code>bodyfat</code> con <span class="numero">250 hombres adultos</span>. Tenemos su grasa corporal, su IMC y su edad.
+      Los priors no los inventamos — vienen de la literatura médica.
+      <span class="ejemplo">💡 El CDC reporta que por cada unidad de IMC la grasa sube alrededor de 1 punto. Gallagher et al. del año 2000 dice que por cada año de edad sube unas décimas. Esos rangos son exactamente los priors que usamos.</span>
+    `
+  },
+  {
+    num: "Diap. 22",
+    title: "Paso 1 — Código de carga de datos",
+    tiempo: "~25 seg",
+    script: `
+      <span class="accion">→ señalar las librerías</span>
+      Cargamos cuatro librerías. La que hace el trabajo pesado es <code>rstanarm</code> — es la que nos permite ajustar el modelo bayesiano en R.
+      <span class="accion">→ señalar el bloque de conversión</span>
+      El dataset original viene en libras y pulgadas, así que convertimos todo al sistema métrico para calcular el IMC. Y filtramos dos filas con datos claramente erróneos antes de continuar.
+    `
+  },
+  {
+    num: "Diap. 23",
+    title: "Paso 1 — Primeras filas del dataset",
+    tiempo: "~15 seg",
+    script: `
+      Un vistazo rápido a los datos: cada fila es un hombre con su IMC, su porcentaje de grasa y su edad. Nos quedamos con <span class="numero">250 observaciones</span> después de limpiar. Los valores se ven razonables — podemos continuar.
+    `
+  },
+  {
+    num: "Diap. 24",
+    title: "Paso 1 — Resumen estadístico",
+    tiempo: "~20 seg",
+    script: `
+      <span class="accion">→ señalar la columna de grasa</span>
+      El promedio de grasa corporal es 19%, con bastante variabilidad entre 1% y 47%. Eso es bueno — significa que el modelo va a tener señal para aprender.
+      <span class="accion">→ señalar edad e IMC</span>
+      El IMC promedio es 25 y las edades van de 22 a 81 años. Una muestra amplia y representativa.
+    `
+  },
+  {
+    num: "Diap. 25",
+    title: "Paso 2 — Exploración visual",
+    tiempo: "~25 seg",
+    script: `
+      <span class="accion">→ señalar la gráfica izquierda</span>
+      A mayor IMC, más grasa. La relación es clara y razonablemente lineal.
+      <span class="accion">→ señalar la gráfica derecha</span>
+      Con la edad también hay una tendencia positiva, pero más dispersa — hay personas mayores con poca grasa y otras con mucha. Las dos relaciones justifican incluir ambas variables en el modelo.
+    `
+  },
+  {
+    num: "Diap. 26",
+    title: "Paso 3 — Regresión clásica de referencia",
+    tiempo: "~25 seg",
+    script: `
+      Antes de ajustar el modelo bayesiano, corremos una regresión lineal clásica como referencia.
+      <span class="accion">→ señalar los coeficientes</span>
+      El resultado: por cada unidad de IMC la grasa sube <span class="numero">1.58 puntos</span>, y por cada año de edad sube <span class="numero">0.14 puntos</span>. El modelo explica el 56% de la variabilidad. Estos son los números contra los que vamos a comparar después.
+    `
+  },
+  {
+    num: "Diap. 27",
+    title: "Paso 4 — Priors del modelo",
+    tiempo: "~30 seg",
+    script: `
+      Ahora definimos los priors — lo que creemos sobre los coeficientes antes de ver los datos.
+      <span class="accion">→ señalar la campana del IMC</span>
+      Para el IMC: una campana centrada en 1, que dice que el efecto más probable es 1 punto de grasa por unidad de IMC, casi con certeza entre 0 y 2. Eso viene del CDC y WebMD.
+      <span class="accion">→ señalar la campana de la edad</span>
+      Para la edad: una campana más estrecha centrada en 0.1, un efecto pequeño entre 0 y 0.2. Eso viene de Gallagher et al. del 2000.
+      <span class="ejemplo">💡 El modelo llega a los datos como alguien que ya leyó la literatura. No parte de cero.</span>
+    `
+  }
+];
+
+// ── Timer ──────────────────────────────────────────────────────────
+let seconds = 240, interval = null, running = false;
+
+function toggleTimer() {
+  if (!running) {
+    running = true;
+    interval = setInterval(() => {
+      seconds--;
+      updateTimer();
+      if (seconds <= 0) { clearInterval(interval); running = false; }
+    }, 1000);
+  } else {
+    clearInterval(interval);
+    running = false;
+    updateTimer();
+  }
+}
+
+function updateTimer() {
+  const el = document.getElementById('timer');
+  const abs = Math.abs(seconds);
+  const sign = seconds < 0 ? '+' : '';
+  const m = Math.floor(abs / 60);
+  const s = String(abs % 60).padStart(2, '0');
+  el.textContent = `⏱ ${sign}${m}:${s}`;
+  el.className = 'timer' + (seconds < 0 ? ' over' : running ? ' running' : '');
+}
+
+// ── Navegación ────────────────────────────────────────────────────
+let cur = 0;
+
+function slideHTML(s, preview = false) {
+  return `
+    <div class="${preview ? 'slide-preview' : 'slide-wrapper'}">
+      ${preview ? '<div class="preview-label">— siguiente —</div>' : ''}
+      <div class="slide-label">
+        <span class="badge">${s.num}</span>
+        <span class="badge-time">${s.tiempo}</span>
+        <span class="slide-title">${s.title}</span>
+      </div>
+      <div class="script-box">
+        <div class="script-text">${s.script}</div>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const total = slides.length;
+
+  document.getElementById('counter').textContent = `${cur+1} / ${total}`;
+  document.getElementById('progress').style.width = `${((cur+1)/total)*100}%`;
+
+  document.getElementById('dots').innerHTML = slides.map((_, i) =>
+    `<div class="dot ${i===cur?'active':''}" onclick="goTo(${i})"></div>`
+  ).join('');
+
+  document.getElementById('btn-prev').disabled = cur === 0;
+  const nxt = document.getElementById('btn-next');
+  nxt.disabled = cur === total - 1;
+  nxt.textContent = cur === total-1 ? '✓ Fin' : 'Siguiente →';
+
+  const next = cur + 1 < total ? slides[cur + 1] : null;
+  document.getElementById('content').innerHTML =
+    slideHTML(slides[cur]) +
+    (next ? slideHTML(next, true) : '<div></div>');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function go(d) { if(cur+d >= 0 && cur+d < slides.length){ cur+=d; render(); } }
+function goTo(i) { cur=i; render(); }
+
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') go(1);
+  if (e.key==='ArrowLeft' ||e.key==='ArrowUp')   go(-1);
+});
+
+render();
+</script>
+</body>
+</html>
